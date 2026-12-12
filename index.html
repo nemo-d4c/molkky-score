@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>モルック スコア表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#faf6ee; --surface:#ffffff; --surface2:#f3ead6; --text:#22271f;
+    --dim:#6f7568; --border:#e0d5bd; --accent:#1d4d33; --accent-text:#ffffff;
+    --wood:#8a5a2b; --orange:#e86a17; --danger:#b3261e;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#171a15; --surface:#22261f; --surface2:#2c3128; --text:#f2eee3;
+      --dim:#a8ad9f; --border:#3d4237; --accent:#3f9d68; --accent-text:#0e2417;
+      --wood:#c08b4e; --orange:#ff8a3d; --danger:#ff7a72;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  .rounded{font-family:"M PLUS Rounded 1c",system-ui,sans-serif}
+  main{max-width:672px;margin:0 auto;padding:0 16px 40px}
+  button{font:inherit;cursor:pointer;color:inherit;background:none;border:none;min-height:36px}
+  button:disabled{opacity:.45;cursor:default}
+  input{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;min-height:44px;width:100%}
+  input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  h1{font-size:26px;margin:20px 0 0}
+  h2{font-size:18px;margin:26px 0 8px}
+  .setup-figure{margin:14px 0 4px;background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+  .setup-figure svg{display:block;width:100%;height:auto}
+  .setup-figure figcaption{padding:10px 16px 14px;font-size:13px;line-height:1.6;color:var(--dim)}
+  .setup-figure figcaption strong{color:var(--text)}
+  .dim{color:var(--dim)} .small{font-size:13px} .bold{font-weight:700}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .seg button{border:2px solid var(--border);background:var(--surface);border-radius:14px;padding:12px;font-size:18px;font-weight:800}
+  .seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-text)}
+  .row{display:flex;align-items:center;gap:8px}
+  .num{width:32px;flex-shrink:0;text-align:center;font-size:18px;font-weight:800;color:var(--wood)}
+  .del{flex-shrink:0;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 14px;font-weight:700;color:var(--danger)}
+  .add{width:100%;margin-top:12px;border:1px dashed var(--wood);background:var(--surface);border-radius:14px;padding:12px;font-weight:700;color:var(--wood)}
+  .start{width:100%;margin-top:20px;background:var(--accent);color:var(--accent-text);border-radius:18px;padding:16px;font-size:20px;font-weight:800}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px 16px}
+  .teamcard{margin-top:16px}
+  .dot{width:16px;height:16px;border-radius:50%;flex-shrink:0}
+  .swatches{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+  .swatch{width:36px;height:36px;min-height:36px;border-radius:50%;padding:0}
+  .swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--text)}
+  .swatch.used{opacity:.35}
+  .banner{margin-top:16px;border-radius:18px;background:var(--accent);color:var(--accent-text);padding:16px 20px}
+  .banner .name{font-size:30px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .banner .score{font-size:48px;font-weight:800;line-height:1}
+  .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;background:var(--orange);color:#fff}
+  .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .pin{position:relative;border:2px solid var(--wood);background:var(--surface);border-radius:999px 999px 16px 16px;
+    padding:14px 4px 18px;font-size:30px;font-weight:800;min-height:68px}
+  .pin.exact{border-color:var(--orange);background:var(--orange);color:#fff}
+  .pin .tag{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:10px;font-weight:700}
+  .pin .tag.bust{color:var(--danger)} .pin.exact .tag{color:#fff}
+  .missbtn{flex:1;border:2px solid var(--danger);background:var(--surface);border-radius:16px;padding:12px;font-size:20px;font-weight:800;color:var(--danger);min-height:56px}
+  .undobtn{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:12px 20px;font-weight:700;min-height:56px}
+  ol.stand{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  ol.stand li{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 14px}
+  ol.stand li.current{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange)}
+  ol.stand li.out{opacity:.5}
+  .grow{flex:1;min-width:0}
+  .ellipsis{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center}
+  .tablewrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  th,td{padding:6px 2px;word-break:break-all}
+  thead th{background:var(--surface2);font-size:13px;font-weight:800}
+  tbody tr{border-top:1px solid var(--border)}
+  td button{width:100%;border-radius:10px;padding:4px 2px;min-height:44px}
+  td button.win{background:var(--orange);color:#fff}
+  td button.bust{background:var(--surface2)}
+  .cellpts{display:block;font-size:18px;font-weight:800;line-height:1.15}
+  .cellsub{display:block;font-size:10px;line-height:1.3;color:var(--dim)}
+  td button.win .cellsub{color:#fff}
+  tfoot td,tfoot th{border-top:2px solid var(--wood);background:var(--surface2);font-size:20px;font-weight:800}
+  .btn{flex:1;border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:12px;font-weight:700;min-height:48px}
+  .btn.danger{color:var(--danger)}
+  .btn.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+  .confirm{margin-top:16px;border:1px solid var(--danger);background:var(--surface);border-radius:14px;padding:14px 16px}
+  .export{display:grid;gap:8px;margin-top:10px}
+  .export button{border-radius:14px;padding:14px;font-weight:800;font-size:16px;min-height:52px}
+  ul.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  ul.log li{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:14px}
+  .hist{margin-top:10px}
+  details{margin-top:32px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 16px}
+  summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center}
+  details ul{margin:8px 0 4px;padding-left:20px;font-size:14px;line-height:1.7;color:var(--dim)}
+  .sheetbg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+  .sheet{width:100%;max-width:672px;background:var(--bg);border-radius:24px 24px 0 0;padding:16px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .editgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .editgrid button{border:2px solid var(--wood);background:var(--surface);border-radius:14px;padding:12px 4px;font-size:24px;font-weight:800;min-height:56px}
+  .editgrid button.cur{border-color:var(--orange);background:var(--orange);color:#fff}
+  .editgrid button.zero{border-color:var(--danger);color:var(--danger)}
+  .toast{position:fixed;left:16px;right:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:60;background:var(--text);color:var(--bg);border-radius:14px;padding:12px 16px;font-weight:700;text-align:center}
+  .winner{margin-top:16px;border-radius:18px;background:var(--orange);color:#fff;padding:20px;text-align:center}
+  label.fld{display:block;margin-top:14px}
+  label.fld span{display:block;font-size:13px;font-weight:700;color:var(--dim);margin-bottom:6px}
+  @media (prefers-reduced-motion: no-preference){ .pin:active{transform:scale(.96)} }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="overlay"></div>
+<script>
+"use strict";
+/* ============ 定数 ============ */
+var PALETTE=[
+  {key:"green",label:"みどり",hex:"#1d7a44"},{key:"orange",label:"オレンジ",hex:"#e86a17"},
+  {key:"blue",label:"あお",hex:"#2563eb"},{key:"red",label:"あか",hex:"#c22f27"},
+  {key:"purple",label:"むらさき",hex:"#7c3aed"},{key:"teal",label:"あおみどり",hex:"#0e7c86"},
+  {key:"pink",label:"ピンク",hex:"#db2777"},{key:"brown",label:"ちゃいろ",hex:"#8a5a2b"}
+];
+function colorOf(k){for(var i=0;i<PALETTE.length;i++)if(PALETTE[i].key===k)return PALETTE[i];return PALETTE[0];}
+var EVENT_LABEL={score:"得点",miss:"ミス",bust:"バースト→25点",win:"上がり！",eliminated:"3ミス失格"};
+var LS_KEY="molkky-score-v1";
+
+/* ============ 状態（localStorageに保存） ============ */
+var state={game:null,history:[],mailTo:""};
+try{
+  var raw=localStorage.getItem(LS_KEY);
+  if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==="object")state=parsed;}
+}catch(e){}
+if(!Array.isArray(state.history))state.history=[];
+if(typeof state.mailTo!=="string")state.mailTo="";
+
+function save(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify(state));}
+  catch(e){toast("この端末に保存できませんでした（容量不足など）");}
+}
+
+/* 画面だけの状態（保存しない） */
+var ui={view:state.game?"game":"setup",mode:"individual",
+  indPlayers:[{name:"",color:"green"},{name:"",color:"orange"}],
+  teams:[{name:"",color:"green",members:["",""]},{name:"",color:"orange",members:["",""]}],
+  matchName:"",confirm:null,editThrowId:null,confirmDeleteThrow:false,error:""};
+
+/* ============ ルール計算（投てき履歴から再計算） ============ */
+function replay(game){
+  var ps=game.players.map(function(p,idx){
+    return {id:p.id,name:p.name,color:p.color||PALETTE[idx%PALETTE.length].key,members:p.members||[],
+      total:0,missStreak:0,eliminated:false,throwCount:0};
+  });
+  var byId={};ps.forEach(function(p){byId[p.id]=p;});
+  var throws=[],winnerId=null,finished=false,winByElimination=false;
+  for(var i=0;i<game.throws.length;i++){
+    var t=game.throws[i],p=byId[t.playerId];
+    if(!p)continue;
+    var thrower=(game.mode==="team"&&p.members.length)?p.members[p.throwCount%p.members.length]:null;
+    var ev;
+    if(t.points===0){
+      p.missStreak++;p.throwCount++;
+      if(p.missStreak>=3){p.eliminated=true;ev="eliminated";}else ev="miss";
+    }else{
+      p.missStreak=0;p.throwCount++;
+      var sum=p.total+t.points;
+      if(sum===50){p.total=50;ev="win";}
+      else if(sum>50){p.total=25;ev="bust";}
+      else{p.total=sum;ev="score";}
+    }
+    throws.push({id:t.id,playerId:t.playerId,points:t.points,at:t.at||null,
+      throwNumberForPlayer:p.throwCount,totalAfter:p.total,event:ev,throwerName:thrower});
+    if(ev==="win"){winnerId=p.id;finished=true;break;}
+    var alive=ps.filter(function(x){return !x.eliminated;});
+    if(alive.length===1&&ps.length>1){
+      /* 公式ルール：他の全員が失格して残った側の得点は自動的に50点になる。
+         投てき履歴の合計（totalAfter）は実際の推移のまま残し、最終得点だけ50点にする。 */
+      winnerId=alive[0].id;finished=true;winByElimination=true;
+      alive[0].total=50;alive[0].winByElimination=true;break;
+    }
+    if(alive.length===0){finished=true;break;}
+  }
+  var currentId=null;
+  if(!finished){
+    if(throws.length===0){currentId=ps[0].id;}
+    else{
+      var lastIdx=ps.findIndex(function(x){return x.id===throws[throws.length-1].playerId;});
+      for(var k=1;k<=ps.length;k++){
+        var cand=ps[(lastIdx+k)%ps.length];
+        if(!cand.eliminated){currentId=cand.id;break;}
+      }
+    }
+  }
+  return {players:ps,throws:throws,winnerId:winnerId,finished:finished,winByElimination:winByElimination,currentId:currentId,
+    dropped:game.throws.length-throws.length};
+}
+function currentDerived(){return state.game?replay(state.game):null;}
+
+/* 試合終了を履歴へ確定（1回だけ） */
+function finalizeIfFinished(){
+  var g=state.game;if(!g||g.archived)return;
+  var d=replay(g);
+  if(d.finished){
+    g.archived=true;g.finishedAt=new Date().toISOString();g.winnerId=d.winnerId;
+    state.history.unshift(snapshot(g,d));
+    save();
+  }
+}
+function snapshot(g,d){
+  return {id:g.id,mode:g.mode,matchName:g.matchName||"",startedAt:g.startedAt,
+    finishedAt:g.finishedAt||new Date().toISOString(),winnerId:d.winnerId,
+    players:g.players,throws:d.throws.map(function(t){
+      return {id:t.id,playerId:t.playerId,points:t.points,at:t.at};})};
+}
+
+/* ============ ユーティリティ ============ */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmtDate(iso){
+  if(!iso)return "";
+  var d=new Date(iso);if(isNaN(d))return "";
+  function z(n){return (n<10?"0":"")+n;}
+  return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" "+z(d.getHours())+":"+z(d.getMinutes());
+}
+function fmtTime(iso){
+  if(!iso)return "";
+  var d=new Date(iso);if(isNaN(d))return "";
+  function z(n){return (n<10?"0":"")+n;}
+  return z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds());
+}
+var toastTimer=null;
+function toast(msg){
+  var old=document.querySelector(".toast");if(old)old.remove();
+  var el=document.createElement("div");el.className="toast";el.setAttribute("role","status");
+  el.textContent=msg;document.body.appendChild(el);
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.remove();},3200);
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+
+/* ============ CSV / メール本文 ============ */
+function csvCell(v){
+  var s=String(v==null?"":v);
+  if(/[",\n\r]/.test(s))return '"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+function csvRow(arr){return arr.map(csvCell).join(",");}
+
+/* 試合1件分の集計（サマリー＋投てき履歴）をCSV文字列に */
+function gameToCsv(g){
+  var d=replay(g);
+  var byId={};d.players.forEach(function(p){byId[p.id]=p;});
+  var winner=d.winnerId?byId[d.winnerId]:null;
+  var lines=[];
+  lines.push(csvRow(["モルック スコア表"]));
+  lines.push(csvRow(["試合名",g.matchName||""]));
+  lines.push(csvRow(["形式",g.mode==="team"?"チーム戦":"個人戦"]));
+  lines.push(csvRow(["開始日時",fmtDate(g.startedAt)]));
+  lines.push(csvRow(["終了日時",g.finishedAt?fmtDate(g.finishedAt):(d.finished?"":"進行中")]));
+  lines.push(csvRow(["勝者",winner?winner.name:(d.finished?"（勝者なし）":"（未確定）")]));
+  if(d.winByElimination)lines.push(csvRow(["勝ち方","他の全員が失格したため50点"]));
+  lines.push("");
+  lines.push(csvRow(["順位",g.mode==="team"?"チーム":"プレイヤー","メンバー","最終得点","投てき数","状態"]));
+  var ranked=d.players.slice().sort(function(a,b){return b.total-a.total;});
+  ranked.forEach(function(p,i){
+    lines.push(csvRow([i+1,p.name,(p.members||[]).join("・"),p.total,p.throwCount,
+      p.id===d.winnerId?"優勝":(p.eliminated?"失格":"")]));
+  });
+  lines.push("");
+  lines.push(csvRow(["投てき履歴"]));
+  lines.push(csvRow(["順番","日時",g.mode==="team"?"チーム":"プレイヤー","投げた人","何投目","得点","合計","イベント"]));
+  d.throws.forEach(function(t,i){
+    lines.push(csvRow([i+1,t.at?fmtDate(t.at)+" "+fmtTime(t.at).slice(6):"",
+      byId[t.playerId]?byId[t.playerId].name:"",t.throwerName||"",
+      t.throwNumberForPlayer,t.points,t.totalAfter,EVENT_LABEL[t.event]||""]));
+  });
+  return lines.join("\r\n")+"\r\n";
+}
+/* 全履歴（過去の試合＋進行中）を1つのCSVに */
+function allToCsv(){
+  var games=state.history.slice();
+  if(state.game&&!state.game.archived)games.unshift(state.game);
+  if(!games.length)return null;
+  return games.map(function(g){return gameToCsv(g);}).join("\r\n");
+}
+function csvFileName(base){
+  var d=new Date();function z(n){return (n<10?"0":"")+n;}
+  return base+"_"+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"_"+z(d.getHours())+z(d.getMinutes())+".csv";
+}
+function downloadCsv(text,name){
+  var blob=new Blob(["\uFEFF"+text],{type:"text/csv;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
+}
+/* メール本文（集計＋投てき履歴のテキスト版） */
+function gameToText(g){
+  var d=replay(g);
+  var byId={};d.players.forEach(function(p){byId[p.id]=p;});
+  var winner=d.winnerId?byId[d.winnerId]:null;
+  var out=[];
+  out.push("モルック スコア表"+(g.matchName?"（"+g.matchName+"）":""));
+  out.push("形式："+(g.mode==="team"?"チーム戦":"個人戦")+"　開始："+fmtDate(g.startedAt)+
+    (g.finishedAt?"　終了："+fmtDate(g.finishedAt):""));
+  out.push("勝者："+(winner?winner.name:(d.finished?"（勝者なし）":"（進行中）"))+
+    (d.winByElimination?"（他の全員が失格したため50点）":""));
+  out.push("");
+  out.push("【結果】");
+  d.players.slice().sort(function(a,b){return b.total-a.total;}).forEach(function(p,i){
+    out.push((i+1)+"位 "+p.name+
+      ((p.members&&p.members.length)?"（"+p.members.join("・")+"）":"")+
+      " "+p.total+"点（"+p.throwCount+"投）"+(p.eliminated?" 失格":""));
+  });
+  out.push("");
+  out.push("【投てき履歴】");
+  d.throws.forEach(function(t,i){
+    out.push((i+1)+". "+(byId[t.playerId]?byId[t.playerId].name:"")+
+      (t.throwerName?"（"+t.throwerName+"）":"")+" "+t.throwNumberForPlayer+"投目："+
+      t.points+"点 → 計"+t.totalAfter+"点"+
+      (t.event!=="score"?"（"+EVENT_LABEL[t.event]+"）":"")+
+      (t.at?" "+fmtTime(t.at):""));
+  });
+  return out.join("\n");
+}
+function mailSubject(g){
+  return "モルック スコア表"+(g.matchName?" "+g.matchName:"")+" "+fmtDate(g.startedAt);
+}
+/* メール送信：対応端末ではCSV添付の共有シート、無理ならメールアプリを本文入りで開く */
+function sendMail(g){
+  var csv=gameToCsv(g),name=csvFileName("molkky");
+  var file=null;
+  try{file=new File(["\uFEFF"+csv],name,{type:"text/csv"});}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:mailSubject(g),text:gameToText(g)})
+      .then(function(){toast("送信画面を開きました");})
+      .catch(function(err){
+        if(err&&err.name==="AbortError")return;
+        openMailto(g);
+      });
+    return;
+  }
+  openMailto(g);
+}
+function openMailto(g){
+  downloadCsv(gameToCsv(g),csvFileName("molkky"));
+  var href="mailto:"+encodeURIComponent(state.mailTo||"")+
+    "?subject="+encodeURIComponent(mailSubject(g))+
+    "&body="+encodeURIComponent(gameToText(g)+
+      "\n\n※CSVファイル（molkky_….csv）をダウンロードしました。メールに添付して送ってください。");
+  toast("CSVを保存しました。メールに添付してください");
+  setTimeout(function(){
+    var a=document.createElement("a");a.href=href;
+    document.body.appendChild(a);a.click();a.remove();
+  },600);
+}
+
+/* ============ アクション ============ */
+function startGame(players,mode){
+  state.game={id:uid(),mode:mode,matchName:ui.matchName.trim(),
+    startedAt:new Date().toISOString(),finishedAt:null,archived:false,
+    players:players,throws:[]};
+  ui.view="game";ui.confirm=null;ui.error="";
+  save();render();
+  toast("試合スタート！スコアはこのスマホに自動保存されます");
+}
+function addThrow(points){
+  var g=state.game;if(!g)return;
+  var d=replay(g);if(d.finished||!d.currentId)return;
+  g.throws.push({id:uid(),playerId:d.currentId,points:points,at:new Date().toISOString()});
+  save();finalizeIfFinished();render();
+}
+function undoThrow(){
+  var g=state.game;if(!g||!g.throws.length)return;
+  g.throws.pop();
+  if(g.archived){ /* 終了済みを取り消したら履歴からも外して再開 */
+    state.history=state.history.filter(function(h){return h.id!==g.id;});
+    g.archived=false;g.finishedAt=null;
+  }
+  save();render();
+}
+function editThrow(id,points){
+  var g=state.game;if(!g)return;
+  g.throws.forEach(function(t){if(t.id===id)t.points=points;});
+  afterHistoryChange();
+}
+function deleteThrow(id){
+  var g=state.game;if(!g)return;
+  g.throws=g.throws.filter(function(t){return t.id!==id;});
+  afterHistoryChange();
+}
+/* 履歴を書き換えたら、勝敗が変わる場合に備えて確定状態をやり直す */
+function afterHistoryChange(){
+  var g=state.game;
+  state.history=state.history.filter(function(h){return h.id!==g.id;});
+  g.archived=false;g.finishedAt=null;
+  var d=replay(g);
+  if(d.dropped>0)g.throws=g.throws.slice(0,g.throws.length-d.dropped);
+  ui.editThrowId=null;ui.confirmDeleteThrow=false;
+  save();finalizeIfFinished();render();
+}
+function endGameNow(){
+  var g=state.game;if(!g)return;
+  var d=replay(g);
+  g.archived=true;g.finishedAt=new Date().toISOString();g.winnerId=d.winnerId;
+  state.history=state.history.filter(function(h){return h.id!==g.id;});
+  state.history.unshift(snapshot(g,d));
+  ui.confirm=null;save();render();
+  toast("試合を終了して履歴に残しました");
+}
+function discardGame(){
+  state.game=null;ui.confirm=null;ui.view="setup";save();render();
+}
+function resetAll(){
+  state.game=null;state.history=[];ui.confirm=null;ui.view="setup";
+  save();render();toast("履歴をすべて消しました");
+}
+function deleteHistory(id){
+  state.history=state.history.filter(function(h){return h.id!==id;});
+  if(state.game&&state.game.id===id&&state.game.archived)state.game=null;
+  ui.confirm=null;save();render();
+}
+function setTeamColor(playerId,key){
+  var g=state.game;if(!g)return;
+  g.players.forEach(function(p){if(p.id===playerId)p.color=key;});
+  state.history.forEach(function(h){
+    if(h.id===g.id)h.players.forEach(function(p){if(p.id===playerId)p.color=key;});
+  });
+  save();render();
+}
+
+/* ============ 描画 ============ */
+var app=document.getElementById("app"),overlay=document.getElementById("overlay");
+function render(){
+  finalizeIfFinished();
+  var html="";
+  if(ui.view==="setup"||!state.game)html+=setupHtml();
+  else html+=gameHtml();
+  html+=historyHtml();
+  html+=rulesHtml();
+  /* 保存・送信は試合終了・ルールの下、カラー変更の上に置く */
+  if(ui.view!=="setup"&&state.game)html+=exportHtml(state.game,replay(state.game));
+  /* カラー変更は普段使わないので、ページの一番下に置く */
+  html+=colorChangeHtml();
+  app.innerHTML=html;
+  overlay.innerHTML=editSheetHtml();
+  bind();
+}
+/* スキットルの初期配置イラスト（投げる側から見た図。奥の列から手前の列へ描く） */
+function initialSetupHtml(){
+  var rows=[
+    {nums:[7,9,8],base:128,w:56,h:88,step:68},
+    {nums:[5,11,12,6],base:188,w:60,h:96,step:70},
+    {nums:[3,10,4],base:252,w:64,h:104,step:72},
+    {nums:[1,2],base:320,w:68,h:112,step:74}
+  ];
+  var pins="";
+  rows.forEach(function(row){
+    var startX=320-(row.nums.length-1)*row.step/2;
+    row.nums.forEach(function(n,i){
+      /* 斜めに切った断面（数字の面）が投げる側＝手前を向く向き。
+         断面は縦に細長い楕円（横半径より縦半径を大きく）で描く。 */
+      var cx=startX+i*row.step,left=cx-row.w/2,right=cx+row.w/2,
+          top=row.base-row.h,ry=row.w*0.62,cy=top+ry;
+      pins+='<g>'+
+        '<path d="M'+left+' '+cy+' L'+left+' '+row.base+
+          ' Q'+cx+' '+(row.base+7)+' '+right+' '+row.base+' L'+right+' '+cy+' Z"'+
+          ' fill="#deb87f" stroke="#8a5a2b" stroke-width="2.5" stroke-linejoin="round"/>'+
+        '<path d="M'+(cx-row.w*0.22)+' '+(cy+ry+7)+' L'+(cx-row.w*0.22)+' '+(row.base-8)+
+          '" stroke="#b98a4e" stroke-width="2" stroke-linecap="round" opacity=".55"/>'+
+        '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(row.w/2)+'" ry="'+ry+'"'+
+          ' fill="#f3dcb0" stroke="#8a5a2b" stroke-width="2.5"/>'+
+        '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(row.w*0.36)+'" ry="'+(ry*0.72)+'"'+
+          ' fill="none" stroke="#c49a5e" stroke-width="1.5" opacity=".6"/>'+
+        '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(row.w*0.23)+'" ry="'+(ry*0.46)+'"'+
+          ' fill="none" stroke="#c49a5e" stroke-width="1.5" opacity=".5"/>'+
+        /* 数字も細長い楕円の断面に沿わせて縦に少し伸ばす */
+        '<text transform="translate('+cx+' '+cy+') scale(1 1.08)" x="0" y="'+(n>9?8:9)+
+          '" text-anchor="middle"'+
+          ' font-family="\'M PLUS Rounded 1c\',sans-serif" font-size="'+(n>9?23:26)+
+          '" font-weight="800" fill="#4a2f14">'+n+'</text></g>';
+    });
+  });
+  return '<figure class="setup-figure">'+
+    '<svg viewBox="0 0 640 414" role="img" aria-label="スキットルの最初の並べ方。投げる側から見て、手前から1・2、3・10・4、5・11・12・6、いちばん奥が7・9・8の順に並び、数字の書かれた木の断面が投げる側を向いています。">'+
+    '<rect width="640" height="414" fill="var(--surface2)"/>'+
+    '<ellipse cx="320" cy="364" rx="350" ry="118" fill="#3d7a4e" opacity=".28"/>'+
+    '<ellipse cx="320" cy="324" rx="168" ry="17" fill="#1d4d33" opacity=".22"/>'+
+    '<text x="34" y="52" font-size="16" font-weight="700" fill="var(--dim)">奥</text>'+
+    '<text x="34" y="318" font-size="16" font-weight="700" fill="var(--dim)">手前</text>'+
+    pins+
+    '<polyline points="196,366 240,349 400,349 444,366" fill="none" stroke="#8a5a2b"'+
+      ' stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<text x="320" y="398" text-anchor="middle" font-size="15" font-weight="700" fill="var(--text)">モルッカーリ（投げる位置）</text>'+
+    '</svg>'+
+    '<figcaption><strong>スキットルの最初の並べ方</strong>（投げる側から見た図）。'+
+    '手前から <strong>1・2</strong> ／ <strong>3・10・4</strong> ／ <strong>5・11・12・6</strong> ／ <strong>7・9・8</strong> の順に、'+
+    '隙間なくくっつけて立てます。数字の書かれた木の断面は、投げる側（手前）に向けてください。'+
+    'モルッカーリからは3〜4m（大会では3.5m）離します。</figcaption></figure>';
+}
+function rulesHtml(){
+  return '<details><summary>ルール（自動計算のしかた）</summary><ul>'+
+    '<li>最初の並べ方は、投げる側から見て手前から1・2／3・10・4／5・11・12・6／7・9・8の順です。上のイラストのとおり、隙間なく並べます（セットアップ画面のイラスト参照）。</li>'+
+    '<li>1本だけ倒れたら、そのピンに書かれた数字が得点。</li>'+
+    '<li>2本以上倒れたら、倒れた本数が得点。だから入力は0〜12だけでOK。</li>'+
+    '<li>1本も倒れなかったら0点（ミス）。ミスを3回連続すると失格です。1回でもスキットルを倒せば、ミスのカウントはリセットされます。</li>'+
+    '<li>合計がちょうど50点で上がり（勝ち）。50点を超えたら25点に戻ります（バースト）。</li>'+
+    '<li>他の全員が失格して1人（1チーム）だけ残ったら、その時点で50点として勝ちです。</li>'+
+    '<li>チーム戦（1チーム最大4人）では、チーム内で書いた順番に投げます。得点・ミス・失格はチーム全体で数えるので、投げる人が変わっても、チームとして3回連続でミスすると失格です。</li>'+
+    '<li>スコアと投てき履歴はこのスマホのブラウザに自動保存されます。ページを閉じても、次に開いたときに続きから再開できます。</li>'+
+    '</ul></details>';
+}
+
+/* ---- セットアップ ---- */
+function setupHtml(){
+  var h='<h1 class="rounded">新しい試合</h1>'+initialSetupHtml();
+  if(state.game&&!replay(state.game).finished)
+    h+='<p class="small bold" style="color:var(--orange)">※進行中の試合があります。新しく始めると今の試合は破棄されます（履歴に残った試合は消えません）。</p>'+
+       '<button class="btn" data-act="backToGame" style="width:100%">進行中の試合に戻る</button>';
+  h+='<label class="fld"><span>試合名・コート番号（任意。CSVとメールに入ります）</span>'+
+     '<input id="matchName" placeholder="例：Aコート 第1試合" value="'+esc(ui.matchName)+'"></label>';
+  h+='<div class="seg" role="group" aria-label="対戦形式">'+
+     '<button class="rounded" data-act="mode" data-v="individual" aria-pressed="'+(ui.mode==="individual")+'">個人戦</button>'+
+     '<button class="rounded" data-act="mode" data-v="team" aria-pressed="'+(ui.mode==="team")+'">チーム戦</button></div>';
+  h+=ui.mode==="individual"?individualHtml():teamSetupHtml();
+  if(ui.error)h+='<p class="bold" style="color:var(--danger)">'+esc(ui.error)+'</p>';
+  return h;
+}
+function individualHtml(){
+  var h='<p class="small dim">プレイヤーを投げる順番に入れてください（2〜8人）。表示されている欄がそのまま参加者で、空欄の欄は「プレイヤー1」のような名前になります。色は自動で割り当てられます（変更はページの一番下）。</p>';
+  ui.indPlayers.forEach(function(player,i){
+    var c=colorOf(player.color);
+    h+='<div class="card teamcard" style="border-left:6px solid '+c.hex+'">';
+    h+='<div class="row"><span class="num rounded">'+(i+1)+'</span>'+
+      '<span class="dot" style="background:'+c.hex+'"></span>'+
+      '<input data-ind="'+i+'" aria-label="プレイヤー'+(i+1)+'の名前" placeholder="プレイヤー'+(i+1)+'" value="'+esc(player.name)+'" style="font-weight:700;background:var(--bg)">'+
+      (ui.indPlayers.length>2?'<button class="del" data-act="delInd" data-v="'+i+'" aria-label="プレイヤー'+(i+1)+'を削除">×</button>':'')+
+      '</div>';
+    h+='</div>';
+  });
+  if(ui.indPlayers.length<8)h+='<button class="add" data-act="addInd">＋ プレイヤーを追加</button>';
+  h+='<button class="start rounded" data-act="startInd">'+ui.indPlayers.length+'人で試合スタート</button>';
+  return h;
+}
+function teamSetupHtml(){
+  var total=ui.teams.reduce(function(s,t){return s+t.members.filter(function(m){return m.trim();}).length;},0);
+  var h='<p class="small dim">チームごとにメンバーを入れてください（2〜4チーム、1チーム最大4人）。チーム内で書いた順番に投げて、得点はチームで共有します。チームカラーは自動で割り当てられます（変更はページの一番下）。</p>';
+  ui.teams.forEach(function(team,ti){
+    var c=colorOf(team.color);
+    var count=team.members.filter(function(m){return m.trim();}).length;
+    h+='<div class="card teamcard" style="border-left:6px solid '+c.hex+'">';
+    h+='<div class="row"><span class="dot" style="background:'+c.hex+'"></span>'+
+      '<input data-teamname="'+ti+'" aria-label="チーム'+(ti+1)+'の名前" placeholder="チーム'+(ti+1)+'" value="'+esc(team.name)+'" style="font-weight:700;background:var(--bg)">'+
+      '<span class="small bold" style="flex-shrink:0;color:'+(count>=4?"var(--orange)":"var(--dim)")+'">'+count+'/4人</span>'+
+      (ui.teams.length>2?'<button class="del" data-act="delTeam" data-v="'+ti+'" aria-label="チーム'+(ti+1)+'を削除">×</button>':'')+
+      '</div>';
+    h+='<div style="display:grid;gap:8px;margin-top:10px">';
+    team.members.forEach(function(m,mi){
+      h+='<div class="row"><span class="small bold dim" style="width:24px;text-align:center;flex-shrink:0">'+(mi+1)+'</span>'+
+        '<input data-member="'+ti+':'+mi+'" aria-label="チーム'+(ti+1)+'のメンバー'+(mi+1)+'の名前" placeholder="メンバー'+(mi+1)+'" value="'+esc(m)+'" style="background:var(--bg)">'+
+        (team.members.length>1?'<button class="del" data-act="delMember" data-v="'+ti+':'+mi+'" aria-label="メンバー'+(mi+1)+'を削除">×</button>':'')+
+        '</div>';
+    });
+    h+='</div>';
+    if(team.members.length<4)
+      h+='<button class="add" data-act="addMember" data-v="'+ti+'">＋ メンバーを追加（あと'+(4-team.members.length)+'人）</button>';
+    else
+      h+='<p class="small bold" style="text-align:center;color:var(--orange)">このチームは上限の4人です</p>';
+    h+='</div>';
+  });
+  if(ui.teams.length<4)h+='<button class="add" data-act="addTeam">＋ チームを追加</button>';
+  h+='<button class="start rounded" data-act="startTeam">'+ui.teams.length+'チーム（計'+total+'人）で試合スタート</button>';
+  return h;
+}
+
+/* ---- 試合画面 ---- */
+function gameHtml(){
+  var g=state.game,d=replay(g);
+  var h="";
+  if(g.matchName)h+='<p class="bold" style="margin:16px 0 0">'+esc(g.matchName)+
+    ' <span class="small dim">（'+(g.mode==="team"?"チーム戦":"個人戦")+'・'+fmtDate(g.startedAt)+'開始）</span></p>';
+  h+=d.finished?winnerHtml(g,d):throwPadHtml(g,d);
+  h+=standingsHtml(g,d);
+  h+=scoreTableHtml(g,d);
+  h+=throwLogHtml(g,d);
+  h+=controlsHtml(g,d);
+  return h;
+}
+function winnerHtml(g,d){
+  var winner=d.players.filter(function(p){return p.id===d.winnerId;})[0];
+  var bg=winner?colorOf(winner.color).hex:"var(--orange)";
+  var h='<section class="winner" style="background:'+bg+'">'+
+    '<p class="small bold" style="opacity:.9;margin:0">試合終了</p>'+
+    '<p class="rounded" style="font-size:30px;font-weight:800;margin:4px 0">'+
+      (winner?esc(winner.name)+" の勝ち！":"引き分け終了")+'</p>';
+  if(winner)h+='<p class="bold" style="margin:0">'+
+    (d.winByElimination?"50点（他の全員が失格したため）":
+     winner.total===50?"50点ちょうど":winner.total+"点")+'</p>';
+  if(winner&&winner.members&&winner.members.length)h+='<p class="small bold" style="opacity:.9">'+esc(winner.members.join("・"))+'</p>';
+  h+='</section>';
+  h+='<button class="start rounded" data-act="newGame">新しい試合をはじめる</button>';
+  if(g.throws.length)
+    h+='<button class="btn" data-act="undo" style="width:100%;margin-top:8px">最後の投げを取り消して再開する</button>';
+  return h;
+}
+function throwPadHtml(g,d){
+  var cur=d.players.filter(function(p){return p.id===d.currentId;})[0];
+  if(!cur)return "";
+  var remaining=50-cur.total,isTeam=g.mode==="team";
+  var thrower=(isTeam&&cur.members.length)?cur.members[cur.throwCount%cur.members.length]:null;
+  var style=' style="background:'+colorOf(cur.color).hex+';color:#fff"';
+  var h='<section class="banner"'+style+'>'+
+    '<p class="small bold" style="opacity:.85;margin:0">'+(isTeam?"次はこのチーム":"次はこの人")+' ・ '+(cur.throwCount+1)+'投目</p>'+
+    '<div class="row" style="align-items:flex-end;justify-content:space-between;margin-top:4px">'+
+      '<p class="name rounded grow" style="margin:0">'+esc(cur.name)+'</p>'+
+      '<p class="score rounded" style="margin:0;flex-shrink:0">'+cur.total+'<span style="font-size:20px;opacity:.85">点</span></p></div>';
+  if(thrower)h+='<p class="bold" style="margin:8px 0 0">投げる人：<span class="rounded" style="font-size:20px;font-weight:800">'+esc(thrower)+'</span>'+
+    '<span class="small" style="opacity:.85">（'+esc(cur.members.join(" → "))+' の順）</span></p>';
+  h+='<p class="small bold" style="margin:8px 0 0">'+
+    (remaining<=12?'あと <span class="rounded" style="font-size:18px">'+remaining+'点</span> ちょうどで上がり！ それを超えると25点に戻ります'
+                  :'あと '+remaining+'点で上がり');
+  if(cur.missStreak>0)h+=' <span class="pill">ミス'+cur.missStreak+'連続中（あと'+(3-cur.missStreak)+'回で失格）</span>';
+  h+='</p></section>';
+  h+='<p class="small bold dim" style="margin:16px 0 8px">倒れた点数をタップ</p><div class="pad">';
+  for(var n=1;n<=12;n++){
+    var exact=n===remaining,bust=cur.total+n>50;
+    h+='<button class="pin rounded'+(exact?" exact":"")+'" data-act="throw" data-v="'+n+
+      '" aria-label="'+n+'点を記録'+(exact?"（ちょうど上がり）":bust?"（バーストで25点）":"")+'">'+n+
+      (exact?'<span class="tag">上がり!</span>':bust?'<span class="tag bust">バースト</span>':"")+'</button>';
+  }
+  h+='</div><div class="row" style="margin-top:8px;align-items:stretch">'+
+    '<button class="missbtn rounded" data-act="throw" data-v="0" aria-label="0点（ミス）を記録">0点（ミス）</button>'+
+    '<button class="undobtn" data-act="undo" '+(g.throws.length?"":"disabled")+' aria-label="最後の投げを取り消す">↩ 1つ戻す</button></div>';
+  return h;
+}
+function standingsHtml(g,d){
+  var ranked=d.players.slice().sort(function(a,b){return b.total-a.total;});
+  var h='<h2 class="rounded">順位</h2><ol class="stand">';
+  ranked.forEach(function(p,i){
+    var isCur=p.id===d.currentId,isWin=p.id===d.winnerId;
+    h+='<li class="'+(isCur?"current ":"")+(p.eliminated?"out":"")+'"'+
+      ' style="border-left:6px solid '+colorOf(p.color).hex+'">'+
+      '<span class="rounded" style="width:24px;text-align:center;font-size:18px;font-weight:800;color:var(--wood)">'+(i+1)+'</span>'+
+      '<span class="dot" style="background:'+colorOf(p.color).hex+';width:14px;height:14px"></span>'+
+      '<span class="grow"><span class="bold ellipsis" style="display:block">'+esc(p.name)+
+        (isWin?' <span class="pill">優勝</span>':"")+
+        (p.eliminated?' <span class="small bold" style="color:var(--danger)">失格</span>':"")+
+        (isCur&&!isWin?' <span class="small bold" style="color:var(--orange)">投げる番</span>':"")+'</span>'+
+        ((p.members&&p.members.length)?'<span class="small dim" style="display:block">'+esc(p.members.join("・"))+'</span>':"")+
+      '</span>'+
+      (!p.eliminated&&p.missStreak>0?'<span class="bold" style="color:var(--danger)" aria-label="ミス'+p.missStreak+'連続">'+
+        new Array(p.missStreak+1).join("×")+'</span>':"")+
+      '<span class="small dim" style="flex-shrink:0">あと'+Math.max(0,50-p.total)+'点</span>'+
+      '<span class="rounded" style="width:56px;text-align:right;font-size:24px;font-weight:800;flex-shrink:0">'+p.total+
+        '<span class="small">点</span></span></li>';
+  });
+  return h+"</ol>";
+}
+/* カラー変更（ページの一番下。普段は使わないのでここにまとめる） */
+function colorChangeHtml(){
+  if(ui.view==="setup"||!state.game)return setupColorHtml();
+  var d=replay(state.game);
+  if(d.finished)return "";
+  return colorEditorHtml(state.game,d);
+}
+function setupColorHtml(){
+  var isTeam=ui.mode==="team";
+  var entries=isTeam?ui.teams:ui.indPlayers;
+  var h='<h2 class="rounded">カラー変更</h2>'+
+    '<p class="small dim" style="margin:0 0 8px">色は自動で割り当てられるので、通常は変更不要です。</p>'+
+    '<div style="display:grid;gap:8px">';
+  entries.forEach(function(entry,i){
+    var c=colorOf(entry.color);
+    var fallback=(isTeam?"チーム":"プレイヤー")+(i+1);
+    var name=entry.name&&entry.name.trim()?entry.name.trim():fallback;
+    h+='<div class="card" style="border-left:6px solid '+c.hex+'">'+
+      '<div class="row"><span class="dot" style="background:'+c.hex+'"></span>'+
+      '<span class="bold grow ellipsis">'+(i+1)+'. '+esc(name)+'</span>'+
+      '<span class="small bold" style="color:'+c.hex+'">'+c.label+'</span></div>'+
+      '<div class="swatches" role="group" aria-label="'+esc(fallback)+'の色">';
+    PALETTE.forEach(function(col){
+      var used=entries.some(function(e,j){return j!==i&&e.color===col.key;});
+      h+='<button class="swatch'+(used&&entry.color!==col.key?" used":"")+
+        '" data-act="'+(isTeam?"teamColor":"indColor")+'" data-v="'+i+':'+col.key+
+        '" aria-label="'+esc(fallback)+'の色を'+col.label+'にする" aria-pressed="'+(entry.color===col.key)+
+        '" title="'+col.label+(used?"（ほかが使用中）":"")+'" style="background:'+col.hex+'"></button>';
+    });
+    h+='</div></div>';
+  });
+  return h+"</div>";
+}
+function colorEditorHtml(g,d){
+  var h='<h2 class="rounded">カラー変更</h2>'+
+    '<p class="small dim" style="margin:0 0 8px">通常は変更不要です。'+(g.mode==="team"?"チーム":"プレイヤー")+'の色を変えたいときだけ使ってください。</p>'+
+    '<div style="display:grid;gap:8px">';
+  d.players.forEach(function(p){
+    h+='<div class="card row" style="flex-wrap:wrap;border-left:6px solid '+colorOf(p.color).hex+';padding:8px 12px">'+
+      '<span class="small bold grow ellipsis" style="min-width:64px">'+esc(p.name)+'</span>'+
+      '<span class="swatches" style="margin:0" role="group" aria-label="'+esc(p.name)+'の色">';
+    PALETTE.forEach(function(col){
+      h+='<button class="swatch" data-act="setColor" data-v="'+p.id+':'+col.key+
+        '" aria-label="'+esc(p.name)+'の色を'+col.label+'に変更" aria-pressed="'+(p.color===col.key)+
+        '" style="background:'+col.hex+'"></button>';
+    });
+    h+='</span></div>';
+  });
+  return h+"</div>";
+}
+function scoreTableHtml(g,d){
+  var maxRounds=0;
+  d.players.forEach(function(p){if(p.throwCount>maxRounds)maxRounds=p.throwCount;});
+  var h='<h2 class="rounded">スコア表</h2>';
+  if(!maxRounds)
+    return h+'<p class="card small dim" style="text-align:center;padding:24px 16px">まだ投げていません。上のボタンから点数を入れると、ここに表ができます。</p>';
+  h+='<p class="small dim" style="margin:0 0 8px">マスをタップすると、その投げを修正・削除できます。</p>'+
+     '<div class="tablewrap"><table><thead><tr><th scope="col" class="small dim" style="width:40px">投目</th>';
+  d.players.forEach(function(p){
+    var style=' style="background:color-mix(in srgb,'+colorOf(p.color).hex+' 16%,transparent);box-shadow:inset 0 -3px 0 '+colorOf(p.color).hex+'"';
+    h+='<th scope="col"'+style+(p.eliminated?' class="dim"':"")+'>'+
+      (p.eliminated?'<s>':"")+
+      '<span class="dot" style="display:inline-block;width:10px;height:10px;vertical-align:middle;margin-right:4px;background:'+colorOf(p.color).hex+'"></span>'+
+      esc(p.name)+(p.eliminated?'</s>':"")+'</th>';
+  });
+  h+='</tr></thead><tbody>';
+  for(var r=1;r<=maxRounds;r++){
+    h+='<tr><th scope="row" class="small dim">'+r+'</th>';
+    d.players.forEach(function(p){
+      var t=null;
+      d.throws.forEach(function(x){if(x.playerId===p.id&&x.throwNumberForPlayer===r)t=x;});
+      if(!t){h+='<td class="dim">–</td>';return;}
+      h+='<td><button data-act="editThrow" data-v="'+t.id+'" class="'+
+        (t.event==="win"?"win":t.event==="bust"?"bust":"")+
+        '" aria-label="'+esc(p.name)+'の'+r+'投目 '+t.points+'点を修正">'+
+        '<span class="cellpts rounded"'+(t.points===0?' style="color:var(--danger)"':"")+'>'+
+          (t.points===0?"×":t.points)+'</span>'+
+        '<span class="cellsub">計'+t.totalAfter+
+          (t.event==="bust"?" バースト":t.event==="eliminated"?" 失格":t.event==="win"?" 上がり":"")+'</span>'+
+        (t.throwerName?'<span class="cellsub">'+esc(t.throwerName)+'</span>':"")+
+        '</button></td>';
+    });
+    h+='</tr>';
+  }
+  h+='</tbody><tfoot><tr><th scope="row" class="small">合計</th>';
+  d.players.forEach(function(p){
+    var style=' style="background:color-mix(in srgb,'+colorOf(p.color).hex+' 16%,transparent);color:'+colorOf(p.color).hex+'"';
+    h+='<td class="rounded"'+style+'>'+p.total+'</td>';
+  });
+  return h+'</tr></tfoot></table></div>';
+}
+function throwLogHtml(g,d){
+  if(!d.throws.length)return "";
+  var byId={};d.players.forEach(function(p){byId[p.id]=p;});
+  var h='<h2 class="rounded">投てき履歴</h2>'+
+    '<p class="small dim" style="margin:0 0 8px">投げた順の記録です。このスマホに自動保存され、CSVとメールにも含まれます。</p><ul class="log">';
+  d.throws.forEach(function(t,i){
+    var p=byId[t.playerId];
+    h+='<li class="row" style="align-items:baseline">'+
+      '<span class="small bold dim" style="flex-shrink:0;width:28px">'+(i+1)+'.</span>'+
+      (p?'<span class="dot" style="background:'+colorOf(p.color).hex+';width:12px;height:12px;align-self:center"></span>':"")+
+      '<span class="grow"><span class="bold">'+esc(p?p.name:"")+'</span>'+
+      (t.throwerName?'（'+esc(t.throwerName)+'）':"")+
+      ' '+t.throwNumberForPlayer+'投目：<span class="bold">'+t.points+'点</span> → 計'+t.totalAfter+'点'+
+      (t.event!=="score"?' <span class="pill" style="background:'+(t.event==="win"?"var(--orange)":"var(--danger)")+'">'+EVENT_LABEL[t.event]+'</span>':"")+
+      '</span>'+
+      (t.at?'<span class="small dim" style="flex-shrink:0">'+fmtTime(t.at)+'</span>':"")+'</li>';
+  });
+  return h+"</ul>";
+}
+function exportHtml(g,d){
+  var h='<h2 class="rounded">集計表を保存・送信</h2>'+
+    '<p class="small dim" style="margin:0">結果と投てき履歴をCSVで保存したり、メールで送ったりできます。イベントの集計担当へ送るときに使ってください。</p>'+
+    '<label class="fld"><span>送信先メールアドレス（任意。このスマホに保存されます）</span>'+
+    '<input id="mailTo" type="email" inputmode="email" autocomplete="email" placeholder="例：tantou@example.jp" value="'+esc(state.mailTo)+'"></label>'+
+    '<div class="export">'+
+    '<button class="btn primary" data-act="mail">✉ メールで送る（集計＋履歴）</button>'+
+    '<button class="btn" data-act="csv">CSVをダウンロード（この試合）</button>';
+  if(state.history.length)
+    h+='<button class="btn" data-act="csvAll">CSVをダウンロード（全試合の履歴）</button>';
+  h+='</div><p class="small dim">「メールで送る」は、対応しているスマホではCSV添付の送信画面が開きます。開かない場合はCSVを保存してからメールアプリが開くので、保存したCSVを添付してください。</p>';
+  return h;
+}
+function controlsHtml(g,d){
+  if(ui.confirm==="end"||ui.confirm==="discard"||ui.confirm==="reset"){
+    var msg={
+      end:"この試合をここで終了して履歴に残しますか？",
+      discard:"この試合を破棄しますか？（履歴に残りません）",
+      reset:"新しい試合のために、進行中の試合と過去の履歴をすべて消しますか？この操作は戻せません。"
+    }[ui.confirm];
+    return '<div class="confirm"><p class="bold" style="margin:0">'+msg+'</p>'+
+      '<div class="row" style="margin-top:12px">'+
+      '<button class="btn" data-act="confirmYes" style="background:var(--danger);color:#fff;border-color:var(--danger)">はい、実行する</button>'+
+      '<button class="btn" data-act="confirmNo">キャンセル</button></div></div>';
+  }
+  var h='<div class="row" style="margin-top:24px;align-items:stretch">';
+  if(!d.finished)
+    h+='<button class="btn" data-act="askEnd">試合をここで終える</button>'+
+       '<button class="btn danger" data-act="askDiscard">試合を破棄</button>';
+  else
+    h+='<button class="btn" data-act="newGame">新しい試合の準備へ</button>';
+  h+='</div><button class="btn danger" data-act="askReset" style="width:100%;margin-top:8px">リセット（試合と履歴をすべて消す）</button>';
+  return h;
+}
+
+/* ---- 過去の試合 ---- */
+function historyHtml(){
+  if(!state.history.length)return "";
+  var h='<h2 class="rounded">過去の試合</h2>';
+  state.history.forEach(function(hist){
+    var d=replay(hist);
+    var winner=d.players.filter(function(p){return p.id===d.winnerId;})[0];
+    h+='<div class="card hist"><div class="row" style="justify-content:space-between">'+
+      '<p class="small bold" style="margin:0">'+fmtDate(hist.finishedAt)+
+      (hist.matchName?'　'+esc(hist.matchName):"")+
+      (state.game&&hist.id===state.game.id?' <span class="dim">（今の試合）</span>':"")+'</p>';
+    if(ui.confirm==="delHist:"+hist.id)
+      h+='<span class="row" style="flex-shrink:0"><button class="del" data-act="delHistYes" data-v="'+hist.id+
+        '" style="background:var(--danger);color:#fff;border-color:var(--danger)">削除する</button>'+
+        '<button class="del" data-act="confirmNo" style="color:var(--text)">やめる</button></span>';
+    else
+      h+='<button class="del" data-act="askDelHist" data-v="'+hist.id+'" aria-label="'+fmtDate(hist.finishedAt)+'の試合を削除">削除</button>';
+    h+='</div><p class="bold" style="margin:6px 0 0">勝ち：'+(winner?esc(winner.name):"（勝者なし）")+
+      (hist.mode==="team"?' <span class="pill" style="background:var(--surface2);color:var(--text)">チーム戦</span>':"")+'</p>'+
+      '<p class="small dim" style="margin:2px 0 0">'+
+      d.players.map(function(p){
+        return '<span class="dot" style="display:inline-block;width:10px;height:10px;vertical-align:middle;margin-right:4px;background:'+colorOf(p.color).hex+'"></span>'+
+          esc(p.name)+" "+p.total+"点"+(p.eliminated?"（失格）":"")+
+          ((p.members&&p.members.length)?"（"+esc(p.members.join("・"))+"）":"");
+      }).join(" ／ ")+'</p>'+
+      '<div class="row" style="margin-top:10px">'+
+      '<button class="btn" data-act="histCsv" data-v="'+hist.id+'">CSV保存</button>'+
+      '<button class="btn" data-act="histMail" data-v="'+hist.id+'">メールで送る</button></div></div>';
+  });
+  h+='<button class="btn" data-act="csvAll" style="width:100%;margin-top:12px">CSVをダウンロード（全試合の履歴）</button>';
+  if(ui.view==="setup"||!state.game){
+    if(ui.confirm==="reset")
+      h+='<div class="confirm"><p class="bold" style="margin:0">進行中の試合と過去の履歴をすべて消しますか？この操作は戻せません。</p>'+
+        '<div class="row" style="margin-top:12px">'+
+        '<button class="btn" data-act="confirmYes" style="background:var(--danger);color:#fff;border-color:var(--danger)">はい、すべて消す</button>'+
+        '<button class="btn" data-act="confirmNo">キャンセル</button></div></div>';
+    else
+      h+='<button class="btn danger" data-act="askReset" style="width:100%;margin-top:8px">リセット（試合と履歴をすべて消す）</button>';
+  }
+  return h;
+}
+
+/* ---- 投げの修正シート ---- */
+function editSheetHtml(){
+  if(!ui.editThrowId||!state.game)return "";
+  var d=replay(state.game);
+  var t=d.throws.filter(function(x){return x.id===ui.editThrowId;})[0];
+  if(!t)return "";
+  var p=d.players.filter(function(x){return x.id===t.playerId;})[0];
+  var name=p?(t.throwerName?p.name+"（"+t.throwerName+"）":p.name):"";
+  var h='<div class="sheetbg" data-act="closeSheet"><div class="sheet" role="dialog" aria-modal="true" aria-label="投げの修正">'+
+    '<div class="row" style="justify-content:space-between"><h3 class="rounded" style="margin:0;font-size:18px">'+
+    esc(name)+' の'+t.throwNumberForPlayer+'投目を修正</h3>'+
+    '<button class="del" data-act="closeSheet" aria-label="閉じる" style="color:var(--text)">×</button></div>'+
+    '<p class="small dim">現在：'+t.points+'点（'+EVENT_LABEL[t.event]+'、この時点で計'+t.totalAfter+'点）</p>'+
+    '<div class="editgrid">';
+  for(var n=0;n<=12;n++)
+    h+='<button class="rounded'+(n===t.points?" cur":n===0?" zero":"")+'" data-act="saveThrow" data-v="'+n+
+      '" aria-label="'+n+'点に修正">'+(n===0?"×":n)+'</button>';
+  h+='</div>';
+  if(ui.confirmDeleteThrow)
+    h+='<div class="row" style="margin-top:16px"><button class="btn" data-act="deleteThrow" style="background:var(--danger);color:#fff;border-color:var(--danger)">この投げを削除する</button>'+
+       '<button class="btn" data-act="cancelDeleteThrow">やめる</button></div>';
+  else
+    h+='<button class="btn danger" data-act="askDeleteThrow" style="width:100%;margin-top:16px">この投げを削除</button>';
+  return h+"</div></div>";
+}
+
+/* ============ イベント ============ */
+function syncSetupInputs(){
+  var mn=document.getElementById("matchName");
+  if(mn)ui.matchName=mn.value;
+  document.querySelectorAll("[data-ind]").forEach(function(el){
+    ui.indPlayers[Number(el.getAttribute("data-ind"))].name=el.value;});
+  document.querySelectorAll("[data-teamname]").forEach(function(el){
+    ui.teams[Number(el.getAttribute("data-teamname"))].name=el.value;});
+  document.querySelectorAll("[data-member]").forEach(function(el){
+    var parts=el.getAttribute("data-member").split(":");
+    ui.teams[Number(parts[0])].members[Number(parts[1])]=el.value;});
+  var mt=document.getElementById("mailTo");
+  if(mt&&mt.value.trim()!==state.mailTo){state.mailTo=mt.value.trim();save();}
+}
+function bind(){
+  document.querySelectorAll("[data-act]").forEach(function(el){
+    el.addEventListener("click",function(ev){
+      var act=el.getAttribute("data-act"),v=el.getAttribute("data-v");
+      if(act==="closeSheet"&&ev.target!==el&&el.classList.contains("sheetbg"))return;
+      handle(act,v);
+    });
+  });
+  var mt=document.getElementById("mailTo");
+  if(mt)mt.addEventListener("change",function(){state.mailTo=mt.value.trim();save();toast("送信先を保存しました");});
+}
+function handle(act,v){
+  syncSetupInputs();
+  switch(act){
+    case "mode":ui.mode=v;ui.error="";render();break;
+    case "backToGame":ui.view="game";render();break;
+    case "newGame":ui.view="setup";ui.matchName="";ui.confirm=null;render();window.scrollTo(0,0);break;
+    case "addInd":
+      if(ui.indPlayers.length<8){
+        var usedInd=ui.indPlayers.map(function(pl){return pl.color;});
+        var nextInd=PALETTE.filter(function(c){return usedInd.indexOf(c.key)<0;})[0]||PALETTE[ui.indPlayers.length%PALETTE.length];
+        ui.indPlayers.push({name:"",color:nextInd.key});
+      }render();break;
+    case "delInd":ui.indPlayers.splice(Number(v),1);render();break;
+    case "indColor":{var ip=v.split(":");ui.indPlayers[Number(ip[0])].color=ip[1];render();break;}
+    case "startInd":{
+      var players=ui.indPlayers.map(function(pl,i){
+        return {id:uid()+i,name:pl.name.trim()?pl.name.trim():"プレイヤー"+(i+1),
+          color:pl.color,members:[]};});
+      if(players.length<2){ui.error="プレイヤーは2人以上にしてください。";render();break;}
+      startGame(players,"individual");break;}
+    case "addTeam":
+      if(ui.teams.length<4){
+        var used=ui.teams.map(function(t){return t.color;});
+        var next=PALETTE.filter(function(c){return used.indexOf(c.key)<0;})[0]||PALETTE[ui.teams.length%PALETTE.length];
+        ui.teams.push({name:"",color:next.key,members:["",""]});
+      }render();break;
+    case "delTeam":ui.teams.splice(Number(v),1);render();break;
+    case "teamColor":{var p=v.split(":");ui.teams[Number(p[0])].color=p[1];render();break;}
+    case "addMember":{var t=ui.teams[Number(v)];if(t.members.length<4)t.members.push("");render();break;}
+    case "delMember":{var q=v.split(":");ui.teams[Number(q[0])].members.splice(Number(q[1]),1);render();break;}
+    case "startTeam":{
+      var teams=ui.teams.map(function(t,ti){
+        return {id:uid()+ti,name:t.name.trim()?t.name.trim():"チーム"+(ti+1),color:t.color,
+          members:t.members.map(function(m){return m.trim();}).filter(function(m){return m;})};});
+      if(teams.length<2){ui.error="チームは2つ以上にしてください。";render();break;}
+      if(teams.some(function(t){return !t.members.length;})){ui.error="各チームにメンバーを1人以上入れてください。";render();break;}
+      if(teams.some(function(t){return t.members.length>4;})){ui.error="1チームは最大4人までです。";render();break;}
+      ui.error="";startGame(teams,"team");break;}
+    case "throw":addThrow(Number(v));break;
+    case "undo":undoThrow();break;
+    case "setColor":{var s=v.split(":");setTeamColor(s[0],s[1]);break;}
+    case "editThrow":ui.editThrowId=v;ui.confirmDeleteThrow=false;render();break;
+    case "closeSheet":ui.editThrowId=null;render();break;
+    case "saveThrow":editThrow(ui.editThrowId,Number(v));break;
+    case "askDeleteThrow":ui.confirmDeleteThrow=true;render();break;
+    case "cancelDeleteThrow":ui.confirmDeleteThrow=false;render();break;
+    case "deleteThrow":deleteThrow(ui.editThrowId);break;
+    case "askEnd":ui.confirm="end";render();break;
+    case "askDiscard":ui.confirm="discard";render();break;
+    case "askReset":ui.confirm="reset";render();break;
+    case "askDelHist":ui.confirm="delHist:"+v;render();break;
+    case "delHistYes":deleteHistory(v);break;
+    case "confirmNo":ui.confirm=null;render();break;
+    case "confirmYes":
+      if(ui.confirm==="end")endGameNow();
+      else if(ui.confirm==="discard")discardGame();
+      else if(ui.confirm==="reset")resetAll();
+      break;
+    case "csv":
+      downloadCsv(gameToCsv(state.game),csvFileName("molkky"));toast("CSVを保存しました");break;
+    case "csvAll":{var all=allToCsv();
+      if(all){downloadCsv(all,csvFileName("molkky_all"));toast("全試合のCSVを保存しました");}
+      break;}
+    case "mail":sendMail(state.game);break;
+    case "histCsv":{var hg=state.history.filter(function(h){return h.id===v;})[0];
+      if(hg){downloadCsv(gameToCsv(hg),csvFileName("molkky"));toast("CSVを保存しました");}break;}
+    case "histMail":{var hm=state.history.filter(function(h){return h.id===v;})[0];
+      if(hm)sendMail(hm);break;}
+  }
+}
+render();
+</script>
+</body>
+</html>
