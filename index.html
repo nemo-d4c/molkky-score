@@ -241,6 +241,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 /* ============ CSV / メール本文 ============ */
 function csvCell(v){
   var s=String(v==null?"":v);
+  if(/^[=+@\t\r-]/.test(s))s="'"+s;
   if(/[",\n\r]/.test(s))return '"'+s.replace(/"/g,'""')+'"';
   return s;
 }
